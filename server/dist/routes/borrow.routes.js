@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const borrow_controller_1 = require("../controllers/borrow.controller");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const shared_1 = require("@smart-library/shared");
+const router = (0, express_1.Router)();
+router.post('/request', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_CREATE), borrow_controller_1.requestBorrow);
+router.post('/:id/approve', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_APPROVE), borrow_controller_1.approveBorrow);
+router.post('/:id/reject', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_REJECT), borrow_controller_1.rejectBorrow);
+router.post('/:id/return', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_APPROVE), borrow_controller_1.returnBook);
+router.post('/:id/renew', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_CREATE), borrow_controller_1.renewBorrow);
+router.get('/my', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_CREATE), borrow_controller_1.getMyBorrows);
+router.get('/all', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_APPROVE), borrow_controller_1.getAllBorrows);
+exports.default = router;

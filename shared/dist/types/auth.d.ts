@@ -1,0 +1,13 @@
+export declare enum Permission {
+    BOOK_READ = "BOOK_READ",
+    BOOK_CREATE = "BOOK_CREATE",
+    BOOK_UPDATE = "BOOK_UPDATE",
+    BOOK_DELETE = "BOOK_DELETE",
+    BORROW_APPROVE = "BORROW_APPROVE",
+    BORROW_REJECT = "BORROW_REJECT",
+    USER_MANAGE = "USER_MANAGE",
+    SETTINGS_MANAGE = "SETTINGS_MANAGE",
+    BORROW_CREATE = "BORROW_CREATE",
+    WISHLIST_MANAGE = "WISHLIST_MANAGE"
+}
+export declare const RolePermissions: Record<string, Permission[]>;

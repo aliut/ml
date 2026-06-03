@@ -1,0 +1,7 @@
+export declare enum EventType {
+    DB_UPDATE = "DB_UPDATE",
+    BOOK_BORROWED = "BOOK_BORROWED",
+    BOOK_RETURNED = "BOOK_RETURNED",
+    SYSTEM_TASK = "SYSTEM_TASK",
+    AI_ACTION = "AI_ACTION"
+}

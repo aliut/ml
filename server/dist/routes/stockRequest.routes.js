@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const stockRequest_controller_1 = require("../controllers/stockRequest.controller");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const shared_1 = require("@smart-library/shared");
+const router = (0, express_1.Router)();
+router.post('/', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_CREATE), stockRequest_controller_1.createStockRequest);
+router.get('/my', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_CREATE), stockRequest_controller_1.getMyStockRequests);
+router.get('/all', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_APPROVE), stockRequest_controller_1.getAllStockRequests);
+router.put('/:id', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.BORROW_APPROVE), stockRequest_controller_1.updateStockRequestStatus);
+exports.default = router;

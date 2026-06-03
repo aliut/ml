@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const report_controller_1 = require("../controllers/report.controller");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const shared_1 = require("@smart-library/shared");
+const router = (0, express_1.Router)();
+router.get('/stats', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.USER_MANAGE), report_controller_1.getDashboardStats);
+router.get('/trends', auth_middleware_1.authenticate, (0, auth_middleware_1.requirePermission)(shared_1.Permission.USER_MANAGE), report_controller_1.getBorrowTrends);
+exports.default = router;
