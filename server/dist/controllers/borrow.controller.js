@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.renewBorrow = exports.getAllBorrows = exports.getMyBorrows = exports.returnBook = exports.rejectBorrow = exports.approveBorrow = exports.requestBorrow = void 0;
+exports.clearFine = exports.renewBorrow = exports.getAllBorrows = exports.getMyBorrows = exports.returnBook = exports.rejectBorrow = exports.approveBorrow = exports.requestBorrow = void 0;
 const prisma_1 = require("../db/prisma");
 const eventBus_service_1 = require("../services/eventBus.service");
 const requestBorrow = async (req, res) => {
@@ -239,3 +239,45 @@ const renewBorrow = async (req, res) => {
     }
 };
 exports.renewBorrow = renewBorrow;
+const clearFine = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const borrow = await prisma_1.prisma.$transaction(async (tx) => {
+            const b = await tx.borrow.findUnique({ where: { id } });
+            if (!b)
+                throw new Error('Borrow record not found');
+            if (b.fineAmount <= 0)
+                throw new Error('No fine outstanding on this record');
+            const updated = await tx.borrow.update({
+                where: { id },
+                data: {
+                    fineAmount: 0
+                }
+            });
+            await tx.finePayment.create({
+                data: {
+                    borrowId: id,
+                    amount: b.fineAmount,
+                    status: 'PAID',
+                    paidAt: new Date()
+                }
+            });
+            await tx.notification.create({
+                data: {
+                    userId: b.userId,
+                    type: 'SYSTEM',
+                    title: 'Fine Cleared',
+                    message: `Your outstanding fine of PKR ${b.fineAmount.toFixed(2)} has been cleared by the librarian.`,
+                    status: 'UNREAD'
+                }
+            });
+            return updated;
+        });
+        await (0, eventBus_service_1.emitEvent)('DB_UPDATE', 'Librarian', 'Borrow', 'SUCCESS', { action: 'clearFine', borrowId: id });
+        res.json(borrow);
+    }
+    catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+};
+exports.clearFine = clearFine;

@@ -106,3 +106,145 @@ export const deleteBook = async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Failed to delete book' });
   }
 };
+
+const fetchBookDetails = async (title: string, author: string): Promise<string> => {
+  // 1. Try DuckDuckGo Web search first for general book details
+  try {
+    const query = `${title} ${author} book summary details`;
+    const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
+        'Accept-Language': 'en-US,en;q=0.9',
+      }
+    });
+
+    if (response.ok) {
+      const html = await response.text();
+      const results: string[] = [];
+      
+      const titleRegex = /<a[^>]*class="result__a"[^>]*>([\s\S]*?)<\/a>/gi;
+      const snippetRegex = /<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
+      
+      let titleMatch;
+      let snippetMatch;
+      
+      titleRegex.lastIndex = 0;
+      snippetRegex.lastIndex = 0;
+      
+      while (results.length < 3) {
+        titleMatch = titleRegex.exec(html);
+        snippetMatch = snippetRegex.exec(html);
+        
+        if (!titleMatch || !snippetMatch) break;
+        
+        const rTitle = titleMatch[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+        const rSnippet = snippetMatch[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+        
+        if (rTitle && rSnippet) {
+          results.push(`- **${rTitle}**\n  ${rSnippet}`);
+        }
+      }
+      
+      if (results.length > 0) {
+        return `Web Search Results for "${title}" by ${author}:\n\n` + results.join('\n\n');
+      }
+    }
+  } catch (error: any) {
+    console.error('DuckDuckGo search in fetchBookDetails failed:', error.message);
+  }
+
+  // 2. Try OpenLibrary Search as a fallback
+  try {
+    const q = `${title} ${author}`;
+    const searchUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=1`;
+    const searchRes = await fetch(searchUrl);
+    
+    if (searchRes.ok) {
+      const searchData = await searchRes.json() as any;
+      if (searchData.docs && searchData.docs.length > 0) {
+        const doc = searchData.docs[0];
+        const key = doc.key;
+        const workUrl = `https://openlibrary.org${key}.json`;
+        const workRes = await fetch(workUrl);
+        
+        let description = '';
+        if (workRes.ok) {
+          const workData = await workRes.json() as any;
+          if (workData.description) {
+            if (typeof workData.description === 'string') {
+              description = workData.description;
+            } else if (workData.description.value) {
+              description = workData.description.value;
+            }
+          }
+        }
+        
+        const firstPublishYear = doc.first_publish_year ? `First published: ${doc.first_publish_year}.` : '';
+        const subjects = doc.subject ? `Subjects: ${doc.subject.slice(0, 5).join(', ')}.` : '';
+        
+        return `Book Info from OpenLibrary:
+Title: ${doc.title}
+Author: ${doc.author_name?.join(', ') || author}
+Year: ${firstPublishYear}
+Subjects: ${subjects}
+Description: ${description || 'Not available'}`;
+      }
+    }
+  } catch (err: any) {
+    console.error('OpenLibrary fetch failed:', err.message);
+  }
+  
+  // 3. Fallback to Wikipedia Search API
+  try {
+    const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title + ' ' + author)}&format=json&origin=*`;
+    const wikiRes = await fetch(wikiUrl);
+    if (wikiRes.ok) {
+      const data = await wikiRes.json() as any;
+      if (data.query && data.query.search && data.query.search.length > 0) {
+        const bestMatch = data.query.search[0];
+        return `Book Info from Wikipedia:
+Title: ${title}
+Author: ${author}
+Summary: ${bestMatch.snippet.replace(/<[^>]*>/g, '')}`;
+      }
+    }
+  } catch (err: any) {
+    console.error('Wiki description fetch failed:', err.message);
+  }
+  
+  return `No detailed information found online for "${title}" by ${author}. Write a generic, high-quality, professional library catalog description for this book.`;
+};
+
+import { aiProvider } from '../services/aiProvider.service';
+
+export const autoDescribeBook = async (req: Request, res: Response) => {
+  try {
+    const { title, author } = req.body;
+    if (!title || !author) {
+      return res.status(400).json({ error: 'Book title and author are required.' });
+    }
+    
+    // Fetch details from the web using fetch helper
+    const rawDetails = await fetchBookDetails(title, author);
+    
+    const messages = [
+      {
+        role: 'system' as const,
+        content: 'You are a professional cataloger for Bibliotheca. Write a highly precise, engaging, and short description (exactly 1-2 sentences, maximum 40-50 words) suitable for a library catalog card based on the provided details. Write only the plain text description. Do not include headers, tags, bullet points, introduction, or citation. Do not mention that you searched the web or are an AI.'
+      },
+      {
+        role: 'user' as const,
+        content: `Raw Details:\n${rawDetails}\n\nGenerate the description for the book "${title}" by ${author}:`
+      }
+    ];
+    
+    const dummyConversationId = `auto-desc-${Date.now()}`;
+    const description = await aiProvider.generateResponse(dummyConversationId, messages);
+    
+    res.json({ description: description.trim() });
+  } catch (error: any) {
+    console.error('Auto-description generation failed:', error.message);
+    res.status(500).json({ error: `Failed to auto-generate description: ${error.message}` });
+  }
+};

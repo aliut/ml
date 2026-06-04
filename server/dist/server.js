@@ -22,6 +22,7 @@ const wishlist_routes_1 = __importDefault(require("./routes/wishlist.routes"));
 const stockRequest_routes_1 = __importDefault(require("./routes/stockRequest.routes"));
 const eventBus_service_1 = require("./services/eventBus.service");
 const scheduler_service_1 = require("./services/scheduler.service");
+const prisma_1 = require("./db/prisma");
 dotenv_1.default.config({ path: path_1.default.join(__dirname, '..', '.env') });
 const app = (0, express_1.default)();
 const httpServer = (0, http_1.createServer)(app);
@@ -54,8 +55,21 @@ app.use('/api/settings', settings_routes_1.default);
 app.use('/api/wishlists', wishlist_routes_1.default);
 app.use('/api/stock-requests', stockRequest_routes_1.default);
 app.use('/uploads', express_1.default.static(path_1.default.join(__dirname, '..', 'public', 'uploads')));
-app.get('/api/events/recent', (_req, res) => {
-    res.json(eventBus_service_1.eventRetention.getRecent());
+app.get('/api/events/recent', async (_req, res) => {
+    try {
+        const logs = await prisma_1.prisma.auditLog.findMany({
+            orderBy: { timestamp: 'desc' },
+            take: 50
+        });
+        const formattedLogs = logs.map(log => ({
+            ...log,
+            payload: log.payload ? JSON.parse(log.payload) : null
+        }));
+        res.json(formattedLogs);
+    }
+    catch (error) {
+        res.status(500).json({ error: 'Failed to retrieve event logs' });
+    }
 });
 app.get('/api/health', (_req, res) => {
     res.json({
@@ -66,7 +80,6 @@ app.get('/api/health', (_req, res) => {
         activeUsers: 0
     });
 });
-const prisma_1 = require("./db/prisma");
 const PORT = process.env.PORT || 3000;
 httpServer.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);

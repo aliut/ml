@@ -6,4 +6,5 @@ const auth_middleware_1 = require("../middlewares/auth.middleware");
 const router = (0, express_1.Router)();
 router.get('/', auth_middleware_1.authenticate, notification_controller_1.getMyNotifications);
 router.put('/:id/read', auth_middleware_1.authenticate, notification_controller_1.markAsRead);
+router.delete('/', auth_middleware_1.authenticate, notification_controller_1.clearNotifications);
 exports.default = router;

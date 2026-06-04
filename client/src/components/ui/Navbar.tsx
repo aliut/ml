@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import api from '../../lib/axios';
 import { io } from 'socket.io-client';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BookOpen, Bell, LogOut, Shield, Compass, Cpu, Check, AlertCircle, Calendar, Sun, Moon } from 'lucide-react';
 
 interface Notification {
   id: string;
@@ -22,6 +24,25 @@ export const Navbar = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return 'dark';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('theme', theme);
+    if (theme === 'light') {
+      document.documentElement.classList.add('light');
+    } else {
+      document.documentElement.classList.remove('light');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+
   const fetchNotifications = async () => {
     if (!user) return;
     try {
@@ -35,16 +56,13 @@ export const Navbar = () => {
   useEffect(() => {
     fetchNotifications();
 
-    // Listen for real-time notifications via WebSocket
     const socket = io('http://localhost:3000');
     socket.on('system_event', (event: any) => {
-      // Whenever database updates or a borrow occurs, refresh notifications
       if (event.eventType === 'BOOK_BORROWED' || event.eventType === 'DB_UPDATE' || event.eventType === 'SYSTEM_TASK') {
         fetchNotifications();
       }
     });
 
-    // Close notification dropdown when clicking outside
     const handleOutsideClick = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setShowNotifications(false);
@@ -74,123 +92,243 @@ export const Navbar = () => {
     }
   };
 
+  const handleClearAll = async () => {
+    try {
+      await api.delete('/notifications');
+      setNotifications([]);
+    } catch (err) {
+      console.error('Failed to clear all notifications:', err);
+    }
+  };
+
   const unreadCount = notifications.filter(n => n.status === 'UNREAD').length;
 
   return (
-    <nav className="bg-charcoal/80 backdrop-blur-xl border-b border-white/[0.06] px-8 py-3.5 flex justify-between items-center sticky top-0 z-50 shadow-lg">
+    <nav className="bg-base border-b border-border-default px-6 sm:px-8 py-3.5 flex justify-between items-center sticky top-0 z-50 shadow-md">
       <div className="flex items-center space-x-10">
-        <div className="flex items-center space-x-2.5 cursor-pointer" onClick={() => navigate('/')}>
-          <svg className="w-6 h-6 text-[#F59E0B] animate-pulse-gold rounded-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          <span className="font-serif text-lg font-extrabold text-[#F59E0B] tracking-widest uppercase">Smart Library</span>
+        {/* Brand Logo */}
+        <div 
+          className="flex items-center space-x-2.5 cursor-pointer select-none group" 
+          onClick={() => navigate('/')}
+        >
+          <div className="p-1.5 bg-amber-dim rounded-lg border border-border-amber group-hover:border-amber transition-all duration-300">
+            <BookOpen className="w-5 h-5 text-amber" />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-display text-base font-extrabold text-gradient-cosmic tracking-wider uppercase select-none leading-none">
+              SelfMate
+            </span>
+            <span className="text-[9px] text-text-secondary font-mono tracking-wider uppercase leading-none mt-1">
+              Smart Library Assistant
+            </span>
+          </div>
         </div>
 
-        {user?.role === 'LIBRARIAN' && (
-          <div className="flex items-center space-x-8">
-            <button
-              onClick={() => navigate('/librarian/dashboard')}
-              className={`text-sm tracking-wide transition-all cursor-pointer font-medium ${
-                location.pathname === '/librarian/dashboard' ? 'text-[#F59E0B] font-semibold border-b-2 border-[#F59E0B] pb-1' : 'text-slate-400 hover:text-[#F59E0B]'
-              }`}
-            >
-              Management Console
-            </button>
-            <button
-              onClick={() => navigate('/librarian/visualizer')}
-              className={`text-sm tracking-wide transition-all cursor-pointer font-medium ${
-                location.pathname === '/librarian/visualizer' ? 'text-[#F59E0B] font-semibold border-b-2 border-[#F59E0B] pb-1' : 'text-slate-400 hover:text-[#F59E0B]'
-              }`}
-            >
-              System Engine Visualizer
-            </button>
-          </div>
-        )}
-        {user?.role === 'STUDENT' && (
-          <div className="flex items-center space-x-8">
+        {/* Navigation Links with custom active indicator lines */}
+        <div className="hidden md:flex items-center space-x-1">
+          {user?.role === 'LIBRARIAN' && (
+            <>
+              <button
+                onClick={() => navigate('/librarian/dashboard')}
+                className={`px-4 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all duration-300 relative cursor-pointer ${
+                  location.pathname === '/librarian/dashboard' 
+                    ? 'text-white' 
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span className="flex items-center space-x-1.5">
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Management Console</span>
+                </span>
+                {location.pathname === '/librarian/dashboard' && (
+                  <motion.div
+                    layoutId="active-nav-indicator"
+                    className="absolute bottom-[-14px] left-0 right-0 h-[3px] bg-amber rounded-full shadow-[0_0_10px_var(--amber)]"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </button>
+
+              <button
+                onClick={() => navigate('/librarian/visualizer')}
+                className={`px-4 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all duration-300 relative cursor-pointer ${
+                  location.pathname === '/librarian/visualizer' 
+                    ? 'text-white' 
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span className="flex items-center space-x-1.5">
+                  <Cpu className="w-3.5 h-3.5" />
+                  <span>Engine Visualizer</span>
+                </span>
+                {location.pathname === '/librarian/visualizer' && (
+                  <motion.div
+                    layoutId="active-nav-indicator"
+                    className="absolute bottom-[-14px] left-0 right-0 h-[3px] bg-amber rounded-full shadow-[0_0_10px_var(--amber)]"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </button>
+            </>
+          )}
+
+          {user?.role === 'STUDENT' && (
             <button
               onClick={() => navigate('/student/dashboard')}
-              className={`text-sm tracking-wide transition-all cursor-pointer font-medium ${
-                location.pathname === '/student/dashboard' ? 'text-[#F59E0B] font-semibold border-b-2 border-[#F59E0B] pb-1' : 'text-slate-400 hover:text-[#F59E0B]'
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all duration-300 relative cursor-pointer ${
+                location.pathname === '/student/dashboard' 
+                  ? 'text-white' 
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              Student Portal Dashboard
+              <span className="flex items-center space-x-1.5">
+                <Compass className="w-3.5 h-3.5" />
+                <span>Student Reader Panel</span>
+              </span>
+              {location.pathname === '/student/dashboard' && (
+                <motion.div
+                  layoutId="active-nav-indicator"
+                  className="absolute bottom-[-14px] left-0 right-0 h-[3px] bg-amber rounded-full shadow-[0_0_10px_var(--amber)]"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
+              )}
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center space-x-6">
-        {/* Notification Bell Icon */}
+      <div className="flex items-center space-x-4">
+        {/* Theme Toggle Button */}
+        <button
+          onClick={toggleTheme}
+          className="p-2 rounded-xl border border-transparent hover:bg-white/[0.04] text-text-secondary hover:text-text-primary transition-all duration-300 cursor-pointer flex items-center justify-center"
+          title={theme === 'light' ? "Switch to Dark Mode" : "Switch to Light Mode"}
+        >
+          {theme === 'light' ? <Moon className="w-4.5 h-4.5" /> : <Sun className="w-4.5 h-4.5" />}
+        </button>
+
+        {/* Notification Bell Dropdown */}
         {user && (
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 rounded-full hover:bg-white/[0.03] text-slate-300 hover:text-[#F59E0B] transition-all outline-none cursor-pointer"
+              className={`relative p-2 rounded-xl transition-all duration-300 cursor-pointer border ${
+                showNotifications 
+                  ? 'bg-white/[0.04] text-white border-white/[0.1]' 
+                  : 'hover:bg-white/[0.02] text-slate-400 hover:text-white border-transparent'
+              }`}
             >
-              <svg className="w-5.5 h-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
+              <Bell className="w-4.5 h-4.5" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 bg-[#F59E0B] text-black text-[9px] font-extrabold h-4.5 w-4.5 rounded-full flex items-center justify-center border border-[#0F172A] shadow-md">
+                <span className="absolute top-1.5 right-1.5 bg-accent-rose text-white text-[8px] font-extrabold h-4 w-4 rounded-full flex items-center justify-center border border-navy shadow-md animate-pulse">
                   {unreadCount}
                 </span>
               )}
             </button>
 
-            {showNotifications && (
-              <div className="absolute right-0 mt-3 w-84 bg-[#0F172A] border border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden z-50">
-                <div className="px-4 py-3.5 bg-white/[0.02] border-b border-white/[0.06] flex justify-between items-center">
-                  <h4 className="font-serif font-semibold text-[#F59E0B]">Notifications & Alerts</h4>
-                  <span className="text-[10px] bg-white/[0.05] text-slate-400 px-2 py-0.5 rounded font-mono">{unreadCount} New</span>
-                </div>
-                <div className="max-h-72 overflow-y-auto divide-y divide-white/[0.04]">
-                  {notifications.length === 0 ? (
-                    <div className="px-4 py-8 text-center text-xs text-slate-500 font-mono">No alerts registered.</div>
-                  ) : (
-                    notifications.map(n => (
-                      <div
-                        key={n.id}
-                        onClick={() => n.status === 'UNREAD' && handleMarkAsRead(n.id)}
-                        className={`p-3.5 text-left transition-colors cursor-pointer ${
-                          n.status === 'UNREAD' ? 'bg-[#F59E0B]/5 hover:bg-[#F59E0B]/10' : 'hover:bg-white/[0.02]'
-                        }`}
-                      >
-                        <div className="flex justify-between items-start mb-1">
-                          <span className={`text-[9px] font-bold font-mono tracking-wider px-1.5 py-0.5 rounded ${
-                            n.type === 'OVERDUE' ? 'bg-red-500/10 text-red-400' :
-                            n.type === 'BORROW_APPROVED' ? 'bg-green-500/10 text-green-400' :
-                            'bg-amber-500/10 text-[#F59E0B]'
-                          }`}>
-                            {n.type}
-                          </span>
-                          <span className="text-[9px] text-slate-500 font-mono">
-                            {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </span>
-                        </div>
-                        <h5 className={`text-xs font-semibold ${n.status === 'UNREAD' ? 'text-white' : 'text-slate-400'}`}>
-                          {n.title}
-                        </h5>
-                        <p className="text-[10px] text-slate-400 mt-1.5 leading-relaxed">{n.message}</p>
+            <AnimatePresence>
+              {showNotifications && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute right-0 mt-3.5 w-80 bg-overlay border border-border-default rounded-2xl shadow-2xl overflow-hidden z-50"
+                >
+                  <div className="px-4 py-3 bg-white/[0.01] border-b border-border-subtle flex justify-between items-center">
+                    <h4 className="text-xs font-semibold text-text-primary">Alerts & System Logs</h4>
+                    <div className="flex items-center gap-2">
+                      {notifications.length > 0 && (
+                        <button 
+                          onClick={handleClearAll}
+                          className="text-[9px] text-danger hover:text-red-500 font-semibold cursor-pointer underline uppercase tracking-wider"
+                        >
+                          Clear
+                        </button>
+                      )}
+                      <span className="text-[9px] bg-amber-dim text-text-amber border border-border-amber px-2 py-0.5 rounded-full font-mono font-bold uppercase tracking-wider">
+                        {unreadCount} Pending
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="max-h-64 overflow-y-auto divide-y divide-border-subtle">
+                    {notifications.length === 0 ? (
+                      <div className="px-4 py-10 text-center text-xs text-text-muted font-mono">
+                        No notifications registered.
                       </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
+                    ) : (
+                      notifications.map(n => (
+                        <div
+                          key={n.id}
+                          onClick={() => n.status === 'UNREAD' && handleMarkAsRead(n.id)}
+                          className={`p-3.5 text-left transition-colors cursor-pointer flex gap-3 ${
+                            n.status === 'UNREAD' 
+                              ? 'bg-amber-dim hover:bg-amber-glow' 
+                              : 'hover:bg-raised'
+                          }`}
+                        >
+                          <div className="mt-0.5">
+                            {n.type === 'OVERDUE' ? (
+                              <div className="p-1 bg-red-500/10 rounded-lg border border-red-500/20 text-danger">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                              </div>
+                            ) : n.type === 'BORROW_APPROVED' ? (
+                              <div className="p-1 bg-green-500/10 rounded-lg border border-green-500/20 text-success">
+                                <Check className="w-3.5 h-3.5" />
+                              </div>
+                            ) : (
+                              <div className="p-1 bg-amber-dim rounded-lg border border-border-amber text-text-amber">
+                                <Calendar className="w-3.5 h-3.5" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex justify-between items-start mb-0.5">
+                              <span className={`text-[8px] font-bold font-mono tracking-wider uppercase ${
+                                n.type === 'OVERDUE' ? 'text-danger' :
+                                n.type === 'BORROW_APPROVED' ? 'text-success' :
+                                'text-text-amber'
+                              }`}>
+                                {n.type}
+                              </span>
+                              <span className="text-[8px] text-text-muted font-mono">
+                                {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                            <h5 className={`text-xs font-semibold ${n.status === 'UNREAD' ? 'text-text-primary font-semibold' : 'text-text-secondary font-normal'}`}>
+                              {n.title}
+                            </h5>
+                            <p className="text-[10px] text-text-secondary mt-1 leading-relaxed">
+                              {n.message}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         )}
 
-        <div className="flex items-center space-x-4 border-l border-white/[0.06] pl-6">
-          <div className="text-right">
-            <div className="text-xs font-semibold text-slate-200 leading-tight">{user?.name}</div>
-            <div className="text-[10px] text-[#F59E0B] font-mono tracking-wider uppercase mt-0.5">{user?.role}</div>
+        {/* User Card & Logout button */}
+        <div className="flex items-center space-x-4 border-l border-border-default pl-5">
+          <div className="text-right hidden sm:block">
+            <div className="text-xs font-bold text-text-primary leading-tight">{user?.name}</div>
+            <div className="text-[9px] text-text-amber font-mono tracking-widest uppercase mt-0.5 flex items-center justify-end space-x-1">
+              <Shield className="w-2.5 h-2.5" />
+              <span>{user?.role}</span>
+            </div>
           </div>
+          
           <button
             onClick={handleLogout}
-            className="text-[11px] bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 px-3.5 py-2 rounded-xl transition-colors font-semibold cursor-pointer"
+            title="Sign Out"
+            className="p-2 rounded-xl bg-danger/10 text-danger hover:bg-danger/20 border border-danger/10 hover:border-danger/30 transition-all duration-300 cursor-pointer flex items-center justify-center"
           >
-            Sign Out
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>

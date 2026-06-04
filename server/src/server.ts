@@ -18,6 +18,7 @@ import stockRequestRoutes from './routes/stockRequest.routes';
 
 import { initEventBus, eventRetention } from './services/eventBus.service';
 import { initScheduler } from './services/scheduler.service';
+import { prisma } from './db/prisma';
 
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
@@ -58,8 +59,20 @@ app.use('/api/wishlists', wishlistRoutes);
 app.use('/api/stock-requests', stockRequestRoutes);
 app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads')));
 
-app.get('/api/events/recent', (_req, res) => {
-  res.json(eventRetention.getRecent());
+app.get('/api/events/recent', async (_req, res) => {
+  try {
+    const logs = await prisma.auditLog.findMany({
+      orderBy: { timestamp: 'desc' },
+      take: 50
+    });
+    const formattedLogs = logs.map(log => ({
+      ...log,
+      payload: log.payload ? JSON.parse(log.payload) : null
+    }));
+    res.json(formattedLogs);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to retrieve event logs' });
+  }
 });
 
 app.get('/api/health', (_req, res) => {
@@ -71,8 +84,6 @@ app.get('/api/health', (_req, res) => {
     activeUsers: 0
   });
 });
-
-import { prisma } from './db/prisma';
 
 const PORT = process.env.PORT || 3000;
 

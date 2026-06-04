@@ -31,3 +31,15 @@ export const markAsRead = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ error: 'Failed to update notification' });
   }
 };
+
+export const clearNotifications = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    await prisma.notification.deleteMany({
+      where: { userId }
+    });
+    res.json({ message: 'All notifications cleared' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to clear notifications' });
+  }
+};

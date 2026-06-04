@@ -16,9 +16,14 @@ class EventRetention {
         return this.events;
     }
 }
+const prisma_2 = require("../db/prisma");
 exports.eventRetention = new EventRetention();
 const initEventBus = (socketIo) => {
     io = socketIo;
+    // Register Prisma query telemetry hook
+    (0, prisma_2.registerQueryHook)((model, action, durationMs) => {
+        (0, exports.emitEvent)('DB_QUERY', 'Backend Server', 'Database', 'SUCCESS', { model, action }, durationMs).catch(() => { });
+    });
 };
 exports.initEventBus = initEventBus;
 const emitEvent = async (type, source, target, status, payload, durationMs) => {

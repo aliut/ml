@@ -256,3 +256,48 @@ export const renewBorrow = async (req: AuthRequest, res: Response) => {
     res.status(400).json({ error: error.message });
   }
 };
+
+export const clearFine = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const borrow = await prisma.$transaction(async (tx) => {
+      const b = await tx.borrow.findUnique({ where: { id } });
+      if (!b) throw new Error('Borrow record not found');
+      if (b.fineAmount <= 0) throw new Error('No fine outstanding on this record');
+
+      const updated = await tx.borrow.update({
+        where: { id },
+        data: {
+          fineAmount: 0
+        }
+      });
+
+      await tx.finePayment.create({
+        data: {
+          borrowId: id,
+          amount: b.fineAmount,
+          status: 'PAID',
+          paidAt: new Date()
+        }
+      });
+
+      await tx.notification.create({
+        data: {
+          userId: b.userId,
+          type: 'SYSTEM',
+          title: 'Fine Cleared',
+          message: `Your outstanding fine of PKR ${b.fineAmount.toFixed(2)} has been cleared by the librarian.`,
+          status: 'UNREAD'
+        }
+      });
+
+      return updated;
+    });
+
+    await emitEvent('DB_UPDATE', 'Librarian', 'Borrow', 'SUCCESS', { action: 'clearFine', borrowId: id });
+    res.json(borrow);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};

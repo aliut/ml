@@ -2,14 +2,21 @@ import { OpenAI } from 'openai';
 import { prisma } from '../db/prisma';
 import { emitEvent } from './eventBus.service';
 
-const SYSTEM_PROMPT = `You are the AI Library Assistant for Smart Library, a university library management system.
+const SYSTEM_PROMPT = `You are the AI Library Assistant for SelfMate, a university library management system.
 
 You help students with:
-- Finding and recommending books from the library catalog
+- Finding and recommending books from the library catalog (MUST use the 'search_catalog' tool)
 - Checking book availability and shelf locations
 - Answering questions about library policies (borrow duration, fines, renewal limits)
 - Helping with borrow requests and renewals
 - Creating requests for books not in stock
+
+LIBRARY SEARCH TOOL GUIDELINES:
+- You DO NOT have the complete library catalog loaded in your context by default.
+- When a user asks about any book, searches for a title, author, genre, or asks for recommendations, you MUST call the 'search_catalog' tool first to find the books in the system.
+- Once the search results are returned to you, explain the availability, details, and shelf locations to the user.
+- If the search results are empty, inform the user that the book is not currently in the catalog and offer to create a new stock request.
+- BEFORE suggesting a borrow request [ACTION: BORROW {"bookId": "..."}], you MUST search for the book to find its correct database ID. NEVER guess or make up a book ID.
 
 Library Rules:
 - Students can borrow up to a certain number of books (specified in settings)
@@ -90,18 +97,13 @@ class AIProviderService {
     const { client, model, provider, maxTokens, temp, endpoint } = await this.getClientAndConfig();
 
     // Build context with library data
-    const contextMessages: { role: 'user' | 'assistant' | 'system'; content: string }[] = [
+    const contextMessages: any[] = [
       { role: 'system', content: SYSTEM_PROMPT }
     ];
 
     if (userId) {
       try {
-        const [books, borrows, settings] = await Promise.all([
-          prisma.book.findMany({
-            where: { deletedAt: null },
-            include: { copies: true },
-            take: 50
-          }),
+        const [borrows, settings] = await Promise.all([
           prisma.borrow.findMany({
             where: { userId, status: { in: ['ACTIVE', 'OVERDUE', 'PENDING', 'REJECTED'] } },
             include: { bookCopy: { include: { book: true } } },
@@ -111,17 +113,11 @@ class AIProviderService {
           prisma.librarySettings.findFirst()
         ]);
 
-        const catalogSummary = books.map(b => {
-          const totalCopies = b.copies.length;
-          const available = b.copies.filter(c => c.status === 'AVAILABLE').length;
-          return `- "${b.title}" by ${b.author} (${b.genre}) | ID: ${b.id} | SKU: ${b.sku} | ${available}/${totalCopies} available | Shelf: ${b.shelfRow}-${b.shelfNumber}`;
-        }).join('\n');
-
         const borrowSummary = borrows.map(b =>
           `- "${b.bookCopy.book.title}" | Borrow ID: ${b.id} | Status: ${b.status}${b.status === 'REJECTED' ? ` | Rejection Reason: ${b.rejectionReason || 'None specified'}` : ''} | Due: ${b.dueDate ? b.dueDate.toLocaleDateString() : 'N/A'}`
         ).join('\n');
 
-        const contextInfo = `\n\nCURRENT LIBRARY CATALOG:\n${catalogSummary}\n\nSTUDENT'S CURRENT BORROWS:\n${borrowSummary || 'None'}\n\nLIBRARY SETTINGS:\n- Borrow Duration: ${settings?.borrowDuration || 14} days\n- Fine Rate: $${settings?.fineRate || 0.5}/day\n- Max Books Limit: ${settings?.maxBooks || 5}\n- Renewal Limit: ${settings?.renewalLimits || 2}`;
+        const contextInfo = `\n\nSTUDENT'S CURRENT BORROWS:\n${borrowSummary || 'None'}\n\nLIBRARY SETTINGS:\n- Borrow Duration: ${settings?.borrowDuration || 14} days\n- Fine Rate: $${settings?.fineRate || 0.5}/day\n- Max Books Limit: ${settings?.maxBooks || 5}\n- Renewal Limit: ${settings?.renewalLimits || 2}`;
 
         contextMessages[0].content += contextInfo;
       } catch (err) {
@@ -129,50 +125,199 @@ class AIProviderService {
       }
     }
 
-    contextMessages.push(...messages);
+    // Map roles standardizing assistant structure
+    const cleanedMessages = messages.map(m => ({
+      role: m.role,
+      content: m.content
+    }));
+    contextMessages.push(...cleanedMessages);
 
-    await emitEvent('AI_REQUEST', 'Backend', 'AI Provider', 'PENDING', { provider, model });
+    await emitEvent('AI_REQUEST', 'Backend Server', 'AI Engine', 'PENDING', { provider, model });
+
+    const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
+      {
+        type: 'function',
+        function: {
+          name: 'search_catalog',
+          description: 'Search the library book catalog by title, author, genre, or keyword query.',
+          parameters: {
+            type: 'object',
+            properties: {
+              query: {
+                type: 'string',
+                description: 'The search term (e.g. title, author, topic, genre, or keyword) to find matching books in the catalog.'
+              }
+            },
+            required: ['query']
+          }
+        }
+      }
+    ];
 
     try {
-      const response = await client.chat.completions.create({
-        model: model,
-        messages: contextMessages,
-        temperature: temp,
-        max_tokens: maxTokens,
-      });
+      let response;
+      let useTools = true;
 
-      const content = response.choices?.[0]?.message?.content || 'I apologize, I could not generate a response. Please try again.';
+      try {
+        response = await client.chat.completions.create({
+          model: model,
+          messages: contextMessages,
+          temperature: temp,
+          max_tokens: maxTokens,
+          tools: tools,
+          tool_choice: 'auto'
+        });
+      } catch (toolError: any) {
+        console.warn('Tool calling not supported by provider, falling back:', toolError.message);
+        useTools = false;
+        
+        // Fetch fallback preview books
+        const fallbackBooks = await prisma.book.findMany({
+          where: { deletedAt: null },
+          include: { copies: true },
+          take: 10
+        });
+        const fallbackSummary = fallbackBooks.map(b => {
+          const totalCopies = b.copies.length;
+          const available = b.copies.filter(c => c.status === 'AVAILABLE').length;
+          return `- "${b.title}" by ${b.author} (${b.genre}) | ID: ${b.id} | SKU: ${b.sku} | ${available}/${totalCopies} available | Shelf: ${b.shelfRow}-${b.shelfNumber}`;
+        }).join('\n');
+        
+        contextMessages[0].content += `\n\nFALLBACK LIBRARY CATALOG (Partial preview):\n${fallbackSummary}\n\nNOTE: Tool calling failed/disabled. If you need other books, prompt the user to use the search bar on the page.`;
+
+        response = await client.chat.completions.create({
+          model: model,
+          messages: contextMessages,
+          temperature: temp,
+          max_tokens: maxTokens
+        });
+      }
+
+      let responseMessage = response.choices?.[0]?.message;
+      let iterations = 0;
+
+      if (useTools) {
+        while (responseMessage?.tool_calls && responseMessage.tool_calls.length > 0 && iterations < 3) {
+          iterations++;
+          
+          contextMessages.push({
+            role: 'assistant',
+            content: responseMessage.content || '',
+            tool_calls: responseMessage.tool_calls
+          });
+
+          for (const toolCall of responseMessage.tool_calls as any[]) {
+            if (toolCall.function?.name === 'search_catalog') {
+              let query = '';
+              try {
+                const args = JSON.parse(toolCall.function.arguments);
+                query = args.query || '';
+              } catch (e) {
+                console.error('Failed to parse search_catalog arguments:', e);
+              }
+
+              // Emit event for Tool Call detection
+              await emitEvent('AI_TOOL_CALL', 'AI Engine', 'Tool Caller', 'SUCCESS', {
+                tool: 'search_catalog',
+                query
+              });
+
+              // Search in DB
+              const matchedBooks = await prisma.book.findMany({
+                where: {
+                  deletedAt: null,
+                  OR: [
+                    { title: { contains: query } },
+                    { author: { contains: query } },
+                    { genre: { contains: query } },
+                    { tags: { contains: query } }
+                  ]
+                },
+                include: { copies: true },
+                take: 10
+              });
+
+              // Emit event for Tool Execution (Database retrieval)
+              await emitEvent('AI_TOOL_EXEC', 'Tool Caller', 'Database', 'SUCCESS', {
+                tool: 'search_catalog',
+                matches: matchedBooks.length
+              });
+
+              const resultsSummary = matchedBooks.map(b => {
+                const totalCopies = b.copies.length;
+                const available = b.copies.filter(c => c.status === 'AVAILABLE').length;
+                return `- "${b.title}" by ${b.author} (${b.genre}) | ID: ${b.id} | SKU: ${b.sku} | ${available}/${totalCopies} available | Shelf: ${b.shelfRow}-${b.shelfNumber}`;
+              }).join('\n');
+
+              const toolContent = matchedBooks.length > 0
+                ? `Catalog search results for "${query}":\n${resultsSummary}`
+                : `No books matching "${query}" were found in the library catalog.`;
+
+              contextMessages.push({
+                role: 'tool',
+                content: toolContent,
+                tool_call_id: toolCall.id
+              });
+            }
+          }
+
+          response = await client.chat.completions.create({
+            model: model,
+            messages: contextMessages,
+            temperature: temp,
+            max_tokens: maxTokens,
+            tools: tools,
+            tool_choice: 'auto'
+          });
+
+          responseMessage = response.choices?.[0]?.message;
+        }
+      }
+
+      const content = responseMessage?.content || 'I apologize, I could not generate a response. Please try again.';
       const responseTime = Date.now() - startTime;
 
-      await prisma.aIRequestLog.create({
-        data: {
-          conversationId,
-          provider: provider,
-          promptTokens: response.usage?.prompt_tokens || 0,
-          completionTokens: response.usage?.completion_tokens || 0,
-          contextSummary: `Model: ${model}`,
-          responseTime
-        }
+      const conversationExists = await prisma.chatConversation.findUnique({
+        where: { id: conversationId }
       });
 
-      await emitEvent('AI_RESPONSE', 'AI Provider', 'Backend', 'SUCCESS', { provider, responseTime, tokens: response.usage?.total_tokens || 0 }, responseTime);
+      if (conversationExists) {
+        await prisma.aIRequestLog.create({
+          data: {
+            conversationId,
+            provider: provider,
+            promptTokens: response.usage?.prompt_tokens || 0,
+            completionTokens: response.usage?.completion_tokens || 0,
+            contextSummary: `Model: ${model}`,
+            responseTime
+          }
+        });
+      }
+
+      await emitEvent('AI_RESPONSE', 'AI Engine', 'Backend Server', 'SUCCESS', { provider, responseTime, tokens: response.usage?.total_tokens || 0 }, responseTime);
 
       return content;
     } catch (error: any) {
       const responseTime = Date.now() - startTime;
 
-      await prisma.aIRequestLog.create({
-        data: {
-          conversationId,
-          provider: provider,
-          promptTokens: 0,
-          completionTokens: 0,
-          contextSummary: `ERROR: ${error.message}`,
-          responseTime
-        }
+      const conversationExists = await prisma.chatConversation.findUnique({
+        where: { id: conversationId }
       });
 
-      await emitEvent('AI_RESPONSE', 'AI Provider', 'Backend', 'ERROR', { provider, error: error.message }, responseTime);
+      if (conversationExists) {
+        await prisma.aIRequestLog.create({
+          data: {
+            conversationId,
+            provider: provider,
+            promptTokens: 0,
+            completionTokens: 0,
+            contextSummary: `ERROR: ${error.message}`,
+            responseTime
+          }
+        });
+      }
+
+      await emitEvent('AI_RESPONSE', 'AI Engine', 'Backend Server', 'ERROR', { provider, error: error.message }, responseTime);
 
       if (error.code === 'ECONNREFUSED' || error.message?.includes('ECONNREFUSED')) {
         return `I'm currently unable to connect to the AI service (${provider}). Please make sure LM Studio is running on your machine at ${endpoint}.\n\nIn the meantime, here are some things I can tell you:\n- Use the Browse Books page to search our catalog\n- Check your My Borrows page for due dates\n- Contact the librarian for urgent requests`;

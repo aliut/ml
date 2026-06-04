@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.markAsRead = exports.getMyNotifications = void 0;
+exports.clearNotifications = exports.markAsRead = exports.getMyNotifications = void 0;
 const prisma_1 = require("../db/prisma");
 const getMyNotifications = async (req, res) => {
     try {
@@ -32,3 +32,16 @@ const markAsRead = async (req, res) => {
     }
 };
 exports.markAsRead = markAsRead;
+const clearNotifications = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        await prisma_1.prisma.notification.deleteMany({
+            where: { userId }
+        });
+        res.json({ message: 'All notifications cleared' });
+    }
+    catch (error) {
+        res.status(500).json({ error: 'Failed to clear notifications' });
+    }
+};
+exports.clearNotifications = clearNotifications;

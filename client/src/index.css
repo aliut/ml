@@ -1,124 +1,1078 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
-
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════════════════════
+   DARK THEME (default)
+   Palette: void #0D0D12 → base #13131A → surface #1A1A24
+   Cards sit at +2 stops above void. Amber gold accent.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --void: #0D0D12;
+  /* true page background — deepest layer */
+  --base: #13131A;
+  /* sidebar, elevated shell panels */
+  --surface: #1A1A24;
+  /* cards, modals, glass panels */
+  --raised: #1E1E2A;
+  /* hover/active card state */
+  --overlay: #242432;
+  /* dropdowns, tooltips, inputs */
+
+  /* Amber — warm gold, never too bright */
+  --amber: #F5A832;
+  --amber-light: #FBCA6A;
+  --amber-dim: rgba(245, 168, 50, 0.10);
+  --amber-glow: rgba(245, 168, 50, 0.18);
+  --amber-border: rgba(245, 168, 50, 0.22);
+
+  /* Typography stacks */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Text hierarchy — cool-neutral scale */
+  --text-primary: #E8E8F0;
+  /* near-white, not pure #FFF */
+  --text-secondary: #8A8A9A;
+  /* comfortable mid-gray */
+  --text-muted: #55556A;
+  /* de-emphasised labels */
+  --text-amber: #F5A832;
+
+  --btn-primary-text: #0D0D12;
+  --noise-opacity: 0.018;
+
+  /* Semantic palette */
+  --success: #34C778;
+  --danger: #EB5757;
+  --info: #5B9CF6;
+  --warning: #F5A832;
+
+  /* Border opacity rules */
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-default: rgba(255, 255, 255, 0.08);
+  --border-amber: rgba(245, 168, 50, 0.22);
+
+  /* Shadows — pure black, purposeful depth */
+  --shadow-card-val: 0 1px 3px rgba(0, 0, 0, 0.40), 0 4px 16px rgba(0, 0, 0, 0.25);
+  --shadow-floating-val: 0 8px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.30);
+  --shadow-pressed-val: inset 0 2px 6px rgba(0, 0, 0, 0.50);
+  --shadow-recessed-val: inset 0 1px 4px rgba(0, 0, 0, 0.40);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LIGHT THEME
+   Palette: parchment #F4F1EB → ivory #FDFCF9
+   Accent: burnt amber #C2610A — reads on every surface.
+   ═══════════════════════════════════════════════════════════════ */
+.light {
+  --void: #F4F1EB;
+  --base: #EDE8DF;
+  --surface: #FDFCF9;
+  --raised: #FDFCF9;
+  --overlay: #EDE8DF;
+
+  --amber: #C2610A;
+  --amber-light: #E07B1A;
+  --amber-dim: rgba(194, 97, 10, 0.10);
+  --amber-glow: rgba(194, 97, 10, 0.18);
+  --amber-border: rgba(194, 97, 10, 0.28);
+
+  --text-primary: #1A1714;
+  --text-secondary: #5C5650;
+  --text-muted: #8A8278;
+  --text-amber: #C2610A;
+
+  --btn-primary-text: #FFFFFF;
+  --noise-opacity: 0.008;
+
+  --success: #1D7A4A;
+  --danger: #C23B22;
+  --info: #1A5FA8;
+  --warning: #C2610A;
+
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-default: rgba(0, 0, 0, 0.10);
+  --border-amber: rgba(194, 97, 10, 0.28);
+
+  --shadow-card-val: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-floating-val: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+  --shadow-pressed-val: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-recessed-val: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ─── Tailwind bridge ──────────────────────────────────────── */
 @theme {
-  --color-navy: #030712; /* Rich Premium Obsidian/Ink Dark */
-  --color-charcoal: #0F172A; /* Slate/Dark academic */
-  --color-amber: #F59E0B; /* Bright Premium Amber Gold */
-  --color-gold: #F59E0B; /* Rich gold accents */
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
+  --color-void: var(--void);
+  --color-base: var(--base);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
+
+  --color-amber: var(--amber);
+  --color-amber-light: var(--amber-light);
+  --color-amber-dim: var(--amber-dim);
+  --color-amber-glow: var(--amber-glow);
+  --color-amber-border: var(--amber-border);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-amber: var(--text-amber);
+  --color-btn-primary-text: var(--btn-primary-text);
+
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-amber: var(--border-amber);
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --shadow-card: var(--shadow-card-val);
+  --shadow-floating: var(--shadow-floating-val);
+  --shadow-pressed: var(--shadow-pressed-val);
+  --shadow-recessed: var(--shadow-recessed-val);
+
+  /* Accent aliases — everything routes through amber */
+  --color-accent-rose: #EB5757;
+  --color-accent-gold: var(--amber);
+  --color-accent-indigo: var(--amber);
+  --color-accent-cyan: var(--amber-light);
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════ */
 body {
-  @apply bg-navy text-slate-100 min-h-screen antialiased font-sans selection:bg-amber/35 selection:text-white;
-  background-image: 
-    radial-gradient(circle at 10% 20%, rgba(245, 158, 11, 0.03) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.03) 0%, transparent 40%);
-  background-attachment: fixed;
+  font-family: 'Inter', sans-serif;
+  background: var(--void);
+  color: var(--text-primary);
+  min-height: 100vh;
+  margin: 0;
+  transition: background-color 300ms ease, color 300ms ease;
+  overflow-x: hidden;
+  position: relative;
 }
 
-/* Custom Scrollbars */
+/* Noise texture — premium tactile layer */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: var(--noise-opacity);
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 300ms ease;
+}
+
+/* ─── Typography helpers ─────────────────────────────────────── */
+.font-serif {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.text-gradient-cosmic {
+  background: linear-gradient(135deg, var(--amber) 0%, #ff4757 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
+
+/* Gold gradient — dark: amber glow / light: solid amber */
+.text-gradient-gold {
+  background: linear-gradient(135deg, #F5A832 0%, #FBCA6A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
+
+.light .text-gradient-gold {
+  background: none !important;
+  -webkit-text-fill-color: var(--amber) !important;
+  color: var(--amber) !important;
+}
+
+.hero-heading {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.section-heading {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+}
+
+/* ─── Scrollbars ─────────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #030712;
+  background: var(--void);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
-  border-radius: 9999px;
+  background: var(--border-default);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #F59E0B;
+  background: var(--amber);
 }
 
-/* Premium Glow Panels */
+/* ═══════════════════════════════════════════════════════════════
+   CARDS & PANELS
+   ═══════════════════════════════════════════════════════════════ */
+.card,
 .glass-panel {
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+  background: var(--surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
 }
 
-.glass-panel-hover:hover {
-  border-color: rgba(245, 158, 11, 0.3);
-  box-shadow: 0 0 25px rgba(245, 158, 11, 0.05);
-  transform: translateY(-3px);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.card:hover,
+.glass-panel:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--shadow-floating) !important;
+  border-color: var(--border-default) !important;
 }
 
-/* Custom animations */
-@keyframes pulse-gold {
-  0%, 100% {
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
-    border-color: rgba(245, 158, 11, 0.15);
+/* Light — no blur, paper lift */
+.light .card,
+.light .glass-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: var(--border-default) !important;
+}
+
+.light .card:hover,
+.light .glass-panel:hover {
+  border-color: var(--amber-border) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INPUTS
+   ═══════════════════════════════════════════════════════════════ */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  background: var(--overlay) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  color: var(--text-primary) !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--amber-border) !important;
+  box-shadow: 0 0 0 3px var(--amber-dim) !important;
+  outline: none !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Light inputs */
+.light input[type="text"],
+.light input[type="email"],
+.light input[type="password"],
+.light input[type="number"],
+.light input[type="search"],
+.light select,
+.light textarea {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.13) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  color: var(--text-primary) !important;
+}
+
+.light input[type="text"]:focus,
+.light input[type="email"]:focus,
+.light input[type="password"]:focus,
+.light input[type="number"]:focus,
+.light input[type="search"]:focus,
+.light select:focus,
+.light textarea:focus {
+  border-color: var(--amber-border) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 3px rgba(194, 97, 10, 0.12) !important;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUTTONS — PRIMARY ACTION
+   ═══════════════════════════════════════════════════════════════ */
+button[class*="bg-gradient-to-r"][class*="from-accent-indigo"],
+button[class*="bg-gradient-to-r"][class*="to-accent-cyan"],
+[class*="bg-gradient-to-r"][class*="from-accent-indigo"][class*="to-accent-cyan"] {
+  background: var(--amber) !important;
+  color: var(--btn-primary-text) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  transition: filter 180ms ease, transform 120ms ease, box-shadow 180ms ease !important;
+}
+
+button[class*="bg-gradient-to-r"][class*="from-accent-indigo"]:hover,
+[class*="bg-gradient-to-r"][class*="from-accent-indigo"][class*="to-accent-cyan"]:hover {
+  filter: brightness(1.1) !important;
+  box-shadow: 0 4px 16px var(--amber-glow) !important;
+}
+
+button[class*="bg-gradient-to-r"][class*="from-accent-indigo"]:active,
+[class*="bg-gradient-to-r"][class*="from-accent-indigo"][class*="to-accent-cyan"]:active {
+  transform: translateY(2px) scale(0.98) !important;
+  box-shadow: var(--shadow-pressed) !important;
+}
+
+/* Light mode amber buttons get white text */
+.light button[class*="bg-amber"]:not([class*="bg-amber-dim"]):not([class*="bg-amber-glow"]) {
+  color: #FFFFFF !important;
+}
+
+/* ─── All button active press ────────────────────────────────── */
+button:active {
+  transform: translateY(1.5px) scale(0.98) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACCENT COLOUR REMAPS
+   (indigo/cyan are proxies for amber throughout the component)
+   ═══════════════════════════════════════════════════════════════ */
+.text-accent-indigo,
+[class*="text-accent-indigo"] {
+  color: var(--amber) !important;
+}
+
+.text-accent-cyan,
+[class*="text-accent-cyan"] {
+  color: var(--amber-light) !important;
+}
+
+.text-accent-gold,
+[class*="text-accent-gold"] {
+  color: var(--amber) !important;
+}
+
+[class*="bg-accent-indigo/10"],
+[class*="bg-accent-indigo/15"],
+[class*="bg-accent-indigo/20"] {
+  background: var(--amber-dim) !important;
+  border-color: var(--amber-border) !important;
+}
+
+[class*="hover:text-accent-indigo"]:hover {
+  color: var(--amber-light) !important;
+}
+
+.border-glow-indigo,
+[class*="border-glow-indigo"],
+[class*="focus:border-accent-indigo"]:focus {
+  border-color: var(--amber-border) !important;
+}
+
+/* ─── Dark: force accent rose to the correct semantic red ──── */
+.text-accent-rose,
+[class*="text-accent-rose"] {
+  color: var(--danger) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DARK MODE — SURFACE & PANEL OVERRIDES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Page / void backgrounds */
+.bg-void,
+[class*="bg-void"] {
+  background: var(--void) !important;
+}
+
+.bg-base,
+[class*="bg-base"] {
+  background: var(--base) !important;
+}
+
+.bg-dark-obsidian,
+[class*="bg-[#0A1128]"],
+[class*="bg-[#0A0E1A]"] {
+  background: var(--void) !important;
+}
+
+/* Navy proxies → surface */
+[class*="bg-navy"] {
+  background: var(--surface) !important;
+}
+
+[class*="bg-navy\/15"],
+[class*="bg-navy\/20"] {
+  background: rgba(26, 26, 36, 0.6) !important;
+}
+
+[class*="bg-[#0A0E23]"] {
+  background: var(--surface) !important;
+}
+
+/* Inline dark overlays on card covers / thumbnails */
+[class*="bg-black/40"],
+[class*="bg-black/45"],
+[class*="bg-black/50"] {
+  background: rgba(0, 0, 0, 0.45) !important;
+}
+
+[class*="bg-[#030712]"] {
+  background: var(--overlay) !important;
+}
+
+/* Sidebar */
+aside {
+  background: var(--base) !important;
+  border-right-color: var(--border-subtle) !important;
+}
+
+/* Sidebar active nav item */
+button[class*="border-amber"][class*="bg-amber-dim"] {
+  background: var(--amber-dim) !important;
+  border-left-color: var(--amber) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Sidebar inactive hover */
+button[class*="border-transparent"]:hover {
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ─── Dark: text colour corrections ──────────────────────────── */
+/* white/slate-100-300 are fine in dark — do not override them */
+
+/* Muted labels that use slate-400/500/600 */
+.text-slate-400,
+[class*="text-slate-400"] {
+  color: var(--text-secondary) !important;
+}
+
+.text-slate-500,
+[class*="text-slate-500"] {
+  color: var(--text-muted) !important;
+}
+
+.text-slate-600,
+[class*="text-slate-600"] {
+  color: var(--text-muted) !important;
+}
+
+/* ─── Dark: status badge tokens ─────────────────────────────── */
+/* Green success */
+[class*="bg-green-500/10"] {
+  background: rgba(52, 199, 120, 0.10) !important;
+}
+
+[class*="border-green-500/"] {
+  border-color: rgba(52, 199, 120, 0.22) !important;
+}
+
+[class*="text-green-400"] {
+  color: var(--success) !important;
+}
+
+[class*="text-green-300"] {
+  color: var(--success) !important;
+}
+
+/* Blue info */
+[class*="bg-blue-500/10"] {
+  background: rgba(91, 156, 246, 0.10) !important;
+}
+
+[class*="border-blue-500/"] {
+  border-color: rgba(91, 156, 246, 0.22) !important;
+}
+
+[class*="text-blue-400"] {
+  color: var(--info) !important;
+}
+
+/* Red/rose danger */
+[class*="bg-red-500/10"],
+[class*="bg-accent-rose/10"],
+[class*="bg-accent-rose/\[0.02\]"] {
+  background: rgba(235, 87, 87, 0.08) !important;
+}
+
+[class*="border-red-500/"],
+[class*="border-accent-rose/"] {
+  border-color: rgba(235, 87, 87, 0.20) !important;
+}
+
+[class*="text-red-400"] {
+  color: var(--danger) !important;
+}
+
+/* Overdue / danger card bg */
+[class*="from-accent-rose/10"] {
+  background: rgba(235, 87, 87, 0.05) !important;
+  border-color: rgba(235, 87, 87, 0.16) !important;
+}
+
+/* Gold / accent-gold request pending */
+[class*="bg-accent-gold/10"] {
+  background: var(--amber-dim) !important;
+}
+
+[class*="border-accent-gold/"] {
+  border-color: var(--amber-border) !important;
+}
+
+/* ─── Dark: chat bubbles ─────────────────────────────────────── */
+[class*="bg-accent-indigo/10"][class*="rounded-br-none"] {
+  background: var(--amber-dim) !important;
+  border-color: var(--amber-border) !important;
+}
+
+[class*="bg-black/30"][class*="rounded-bl-none"],
+[class*="bg-black/35"] {
+  background: var(--surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* ─── Dark: borrow card rows ──────────────────────────────────── */
+[class*="bg-navy\/15"][class*="border"][class*="divide-y"] {
+  background: var(--surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* Divider lines inside row lists */
+[class*="divide-white/[0.03]"]>*+* {
+  border-top-color: var(--border-subtle) !important;
+}
+
+/* ─── Dark: search bar wrapper ───────────────────────────────── */
+[class*="bg-navy/20"] {
+  background: var(--base) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* ─── Dark: genre pills inactive ────────────────────────────── */
+[class*="bg-black/25"][class*="border-white"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-secondary) !important;
+}
+
+[class*="bg-black/25"][class*="border-white"]:hover {
+  border-color: var(--border-default) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ─── Dark: modals ───────────────────────────────────────────── */
+[class*="bg-navy"][class*="border"][class*="rounded-3xl"] {
+  background: var(--surface) !important;
+  border-color: var(--border-default) !important;
+}
+
+/* ─── Dark: renew / secondary buttons ───────────────────────── */
+button[class*="bg-black/40"][class*="border"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: var(--border-default) !important;
+  color: var(--text-secondary) !important;
+}
+
+button[class*="bg-black/40"][class*="border"]:hover {
+  background: var(--amber-dim) !important;
+  border-color: var(--amber-border) !important;
+  color: var(--amber) !important;
+}
+
+/* ─── Dark: clear chat / danger outline buttons ──────────────── */
+button[class*="bg-red-500/10"] {
+  background: rgba(235, 87, 87, 0.08) !important;
+  border-color: rgba(235, 87, 87, 0.20) !important;
+  color: var(--danger) !important;
+}
+
+button[class*="bg-red-500/10"]:hover {
+  background: rgba(235, 87, 87, 0.14) !important;
+}
+
+/* ─── Dark: decorative background letter ────────────────────── */
+[class*="text-text-primary/[0.02]"],
+[class*="text-white/[0.02]"] {
+  color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* ─── Dark: stat card top accent bar ────────────────────────── */
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--amber), transparent);
+  border-radius: 16px 16px 0 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LIGHT MODE — OVERRIDES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Page / panels */
+.light aside {
+  background: var(--base) !important;
+  border-right-color: var(--border-default) !important;
+}
+
+.light [class*="bg-black"],
+.light [class*="bg-[#030712]"] {
+  background: var(--overlay) !important;
+}
+
+.light [class*="bg-navy\/15"],
+.light [class*="bg-navy\/20"] {
+  background: var(--surface) !important;
+  border-color: var(--border-default) !important;
+}
+
+.light [class*="bg-navy"] {
+  background: var(--surface) !important;
+}
+
+.light [class*="bg-[#0A0E23]"] {
+  background: var(--surface) !important;
+}
+
+/* Text: white/slate-100-300 → primary ink */
+.light .text-white,
+.light [class*="text-slate-100"],
+.light [class*="text-slate-200"],
+.light [class*="text-slate-300"],
+.light [class*="text-gray-100"],
+.light [class*="text-gray-200"],
+.light [class*="text-gray-300"] {
+  color: var(--text-primary) !important;
+}
+
+/* Muted labels */
+.light .text-slate-400,
+.light [class*="text-slate-400"],
+.light .text-slate-500,
+.light [class*="text-slate-500"],
+.light .text-slate-600,
+.light [class*="text-slate-600"] {
+  color: var(--text-secondary) !important;
+}
+
+/* Exception: keep white on coloured surfaces */
+.light button[class*="bg-gradient-to-r"],
+.light button[class*="bg-gradient-to-r"] *,
+.light button[class*="bg-amber"]:not([class*="dim"]):not([class*="glow"]),
+.light .bg-danger,
+.light .bg-danger *,
+.light .bg-success,
+.light .bg-success * {
+  color: #ffffff !important;
+}
+
+/* Accent text */
+.light .text-accent-rose,
+.light [class*="text-accent-rose"] {
+  color: var(--danger) !important;
+}
+
+.light [class*="text-green-400"],
+.light [class*="text-green-300"] {
+  color: var(--success) !important;
+}
+
+.light [class*="text-blue-400"] {
+  color: var(--info) !important;
+}
+
+.light [class*="text-red-400"] {
+  color: var(--danger) !important;
+}
+
+/* Status badges */
+.light [class*="bg-green-500/10"] {
+  background: rgba(29, 122, 74, 0.10) !important;
+  border-color: rgba(29, 122, 74, 0.22) !important;
+}
+
+.light [class*="bg-blue-500/10"] {
+  background: rgba(26, 95, 168, 0.10) !important;
+  border-color: rgba(26, 95, 168, 0.22) !important;
+}
+
+.light [class*="bg-red-500/10"],
+.light [class*="bg-accent-rose/10"],
+.light [class*="bg-accent-rose/\[0.02\]"] {
+  background: rgba(194, 59, 34, 0.07) !important;
+  border-color: rgba(194, 59, 34, 0.18) !important;
+}
+
+.light [class*="from-accent-rose/10"] {
+  background: rgba(194, 59, 34, 0.05) !important;
+  border-color: rgba(194, 59, 34, 0.16) !important;
+}
+
+.light [class*="bg-accent-gold/10"] {
+  background: var(--amber-dim) !important;
+  border-color: var(--amber-border) !important;
+}
+
+/* Nav items */
+.light button[class*="border-amber"][class*="bg-amber-dim"] {
+  background: var(--amber-dim) !important;
+  box-shadow: none !important;
+  border-left-color: var(--amber) !important;
+  color: var(--amber) !important;
+}
+
+.light button[class*="border-transparent"]:hover {
+  background: rgba(194, 97, 10, 0.06) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Inputs */
+.light input[type="text"],
+.light input[type="email"],
+.light input[type="password"],
+.light input[type="number"],
+.light input[type="search"],
+.light select,
+.light textarea {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.13) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  color: var(--text-primary) !important;
+  backdrop-filter: none !important;
+}
+
+.light input[type="text"]:focus,
+.light input[type="email"]:focus,
+.light input[type="password"]:focus,
+.light input[type="number"]:focus,
+.light input[type="search"]:focus,
+.light select:focus,
+.light textarea:focus {
+  border-color: var(--amber-border) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 3px rgba(194, 97, 10, 0.12) !important;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Cards */
+.light .card,
+.light .glass-panel {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-default) !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.light .card:hover,
+.light .glass-panel:hover {
+  border-color: var(--amber-border) !important;
+  box-shadow: var(--shadow-floating) !important;
+}
+
+/* Search wrapper */
+.light [class*="bg-navy/20"] {
+  background: var(--base) !important;
+  border-color: var(--border-default) !important;
+}
+
+/* Genre pills inactive */
+.light [class*="bg-black/25"][class*="border-white"] {
+  background: var(--surface) !important;
+  border-color: var(--border-default) !important;
+  color: var(--text-secondary) !important;
+}
+
+.light [class*="bg-black/25"][class*="border-white"]:hover {
+  border-color: var(--amber-border) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Active genre pill (gradient proxy) */
+.light [class*="from-accent-indigo"][class*="to-accent-cyan"]:not(button[type]) {
+  background: var(--amber) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+/* Book cover placeholder */
+.light [class*="h-56"],
+.light [class*="w-18"][class*="h-26"],
+.light [class*="w-12"][class*="h-18"],
+.light [class*="w-36"][class*="h-52"] {
+  background: var(--overlay) !important;
+  border-color: var(--border-default) !important;
+}
+
+.light [class*="h-56"] svg,
+.light [class*="w-18"] svg {
+  color: var(--text-muted) !important;
+}
+
+/* Shelf tag */
+.light [class*="bg-black/80"][class*="text-accent-cyan"] {
+  background: var(--amber-dim) !important;
+  border-color: var(--amber-border) !important;
+  color: var(--amber) !important;
+}
+
+/* Heart wishlist overlay button */
+.light button[class*="absolute"][class*="bg-black/50"] {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-default) !important;
+  box-shadow: var(--shadow-card) !important;
+  color: var(--text-secondary) !important;
+}
+
+.light button[class*="absolute"][class*="bg-black/50"]:hover {
+  color: var(--danger) !important;
+}
+
+/* Borrow row lists */
+.light [class*="bg-navy\/15"][class*="border"][class*="divide-y"] {
+  background: var(--surface) !important;
+  border-color: var(--border-default) !important;
+}
+
+/* Modals */
+.light [class*="bg-navy"][class*="border"][class*="rounded-3xl"] {
+  background: var(--surface) !important;
+  border-color: var(--border-default) !important;
+}
+
+/* Renew / secondary buttons */
+.light button[class*="bg-black/40"][class*="border"] {
+  background: var(--surface) !important;
+  border-color: var(--border-default) !important;
+  color: var(--text-secondary) !important;
+}
+
+.light button[class*="bg-black/40"][class*="border"]:hover {
+  background: var(--amber-dim) !important;
+  border-color: var(--amber-border) !important;
+  color: var(--amber) !important;
+}
+
+/* Clear / danger outline buttons */
+.light button[class*="bg-red-500/10"] {
+  background: rgba(194, 59, 34, 0.08) !important;
+  border-color: rgba(194, 59, 34, 0.20) !important;
+  color: var(--danger) !important;
+}
+
+/* Chat bubbles */
+.light [class*="bg-accent-indigo/10"][class*="rounded-br-none"] {
+  background: var(--amber-dim) !important;
+  border-color: var(--amber-border) !important;
+  color: var(--text-primary) !important;
+}
+
+.light [class*="bg-black/30"][class*="rounded-bl-none"],
+.light [class*="bg-black/35"] {
+  background: var(--surface) !important;
+  border-color: var(--border-default) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Profile/stock forms */
+.light [class*="bg-green-500/10"][class*="text-green-300"] {
+  background: rgba(29, 122, 74, 0.08) !important;
+  border-color: rgba(29, 122, 74, 0.20) !important;
+  color: var(--success) !important;
+}
+
+/* Watermark letter */
+.light [class*="text-text-primary/[0.02]"],
+.light [class*="text-white/[0.02]"] {
+  color: rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Suppress glows in light */
+.light .hero-glow,
+.light .ambient-orb {
+  opacity: 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SHARED UTILITIES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Stat card */
+.stat-card {
+  background: var(--surface) !important;
+  border-radius: 16px !important;
+  padding: 18px 20px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.stat-card.overdue::after {
+  background: linear-gradient(90deg, var(--danger), transparent) !important;
+}
+
+/* Ambient orb */
+.hero-glow {
+  position: absolute;
+  top: -80px;
+  left: 25%;
+  width: 500px;
+  height: 350px;
+  background: radial-gradient(ellipse at center, rgba(245, 168, 50, 0.06) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--amber-glow) 0%, transparent 70%);
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--raised) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
   }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Pulse animations */
+@keyframes nodeFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 168, 50, 0.55);
+  }
+
   50% {
-    box-shadow: 0 0 30px rgba(245, 158, 11, 0.7);
-    border-color: rgba(245, 158, 11, 0.7);
+    box-shadow: 0 0 0 10px rgba(245, 168, 50, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 168, 50, 0);
   }
 }
 
-.animate-pulse-gold {
-  animation: pulse-gold 2s infinite ease-in-out;
+.node-flash {
+  animation: nodeFlash 600ms ease-out 1;
 }
 
 @keyframes pulse-node-active {
-  0%, 100% {
-    transform: scale(1) translate(-50%, -50%);
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
-    border-color: rgba(245, 158, 11, 0.5);
+
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(245, 168, 50, 0.15);
+    border-color: rgba(245, 168, 50, 0.25);
   }
+
   50% {
-    transform: scale(1.03) translate(-48%, -48%);
-    box-shadow: 0 0 40px rgba(245, 158, 11, 0.85);
-    border-color: rgba(245, 158, 11, 0.95);
+    box-shadow: 0 0 20px rgba(245, 168, 50, 0.40);
+    border-color: rgba(245, 168, 50, 0.70);
   }
 }
 
 .pulse-active {
-  animation: pulse-node-active 1.5s infinite ease-in-out;
+  animation: pulse-node-active 1.8s infinite ease-in-out;
 }
 
 @keyframes pulse-node-success {
-  0%, 100% {
-    transform: scale(1) translate(-50%, -50%);
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
-    border-color: rgba(16, 185, 129, 0.5);
+
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(52, 199, 120, 0.15);
+    border-color: rgba(52, 199, 120, 0.25);
   }
+
   50% {
-    transform: scale(1.03) translate(-48%, -48%);
-    box-shadow: 0 0 40px rgba(16, 185, 129, 0.85);
-    border-color: rgba(16, 185, 129, 0.95);
+    box-shadow: 0 0 20px rgba(52, 199, 120, 0.40);
+    border-color: rgba(52, 199, 120, 0.70);
   }
 }
 
 .pulse-success {
-  animation: pulse-node-success 1.5s infinite ease-in-out;
+  animation: pulse-node-success 1.8s infinite ease-in-out;
 }
 
 @keyframes pulse-node-error {
-  0%, 100% {
-    transform: scale(1) translate(-50%, -50%);
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
-    border-color: rgba(239, 68, 68, 0.5);
+
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(235, 87, 87, 0.15);
+    border-color: rgba(235, 87, 87, 0.25);
   }
+
   50% {
-    transform: scale(1.03) translate(-48%, -48%);
-    box-shadow: 0 0 40px rgba(239, 68, 68, 0.85);
-    border-color: rgba(239, 68, 68, 0.95);
+    box-shadow: 0 0 20px rgba(235, 87, 87, 0.40);
+    border-color: rgba(235, 87, 87, 0.70);
   }
 }
 
 .pulse-error {
-  animation: pulse-node-error 1.5s infinite ease-in-out;
+  animation: pulse-node-error 1.8s infinite ease-in-out;
 }
 
 @keyframes packet-flow {
@@ -132,10 +1086,358 @@ body {
   animation: packet-flow 1.5s infinite linear;
 }
 
-/* Cyber Grid Background style for Premium visuals */
-.cyber-grid {
-  background-image: 
-    linear-gradient(rgba(245, 158, 11, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(245, 158, 11, 0.035) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Button utility classes */
+.btn-primary {
+  background: var(--amber) !important;
+  color: var(--btn-primary-text) !important;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 200ms ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 12px var(--amber-glow);
+}
+
+.btn-primary:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.btn-secondary {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-default) !important;
+  font-size: 13px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 200ms ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--amber);
+  color: var(--amber) !important;
+}
+
+.btn-secondary:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.btn-danger {
+  background: rgba(235, 87, 87, 0.10) !important;
+  color: var(--danger) !important;
+  border: 1px solid rgba(235, 87, 87, 0.22) !important;
+  font-size: 13px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 200ms ease;
+}
+
+.btn-danger:hover {
+  background: rgba(235, 87, 87, 0.18) !important;
+}
+
+.btn-danger:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   VISUALIZER — LIGHT MODE OVERRIDES
+   Targets the Visualizer component specifically.
+   All selectors scoped under .light so dark mode is untouched.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Page shell ─────────────────────────────────────────────── */
+.light .bg-dark-obsidian,
+.light [class*="bg-dark-obsidian"] {
+  background: var(--void) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Canvas area (the node topology map) ────────────────────── */
+/* The inner canvas div uses bg-navy/10 + cyber-grid */
+.light [class*="bg-navy/10"],
+.light [class*="bg-navy\/10"] {
+  background: #ECEAE3 !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Inset shadow on canvas — dark version is way too strong */
+.light [class*="shadow-\[inset_0_4px_40px"] {
+  box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Radial gradient spotlight inside canvas */
+.light [class*="bg-\[radial-gradient"] {
+  opacity: 0 !important;
+}
+
+/* Cyber-grid dot pattern — recolour for light */
+.light .cyber-grid {
+  background-image:
+    radial-gradient(circle, rgba(0, 0, 0, 0.10) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+
+/* ── SVG connector lines ────────────────────────────────────── */
+/* Idle lines: #1E293B in dark → warm parchment-ink in light */
+.light svg line[stroke="#1E293B"] {
+  stroke: rgba(0, 0, 0, 0.14) !important;
+}
+
+/* ── Nodes ──────────────────────────────────────────────────── */
+/* Base idle node: bg-[#0A0E23]/90 + border-white/[0.08] */
+.light [class*="bg-\[#0A0E23\]"],
+.light [class*="bg-[#0A0E23]/90"] {
+  background: #FDFCF9 !important;
+  border-color: rgba(0, 0, 0, 0.10) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Node label text (text-slate-200) → primary ink */
+.light [class*="text-slate-200"] {
+  color: var(--text-primary) !important;
+}
+
+/* Node hover accent: text-accent-gold already resolves to var(--amber) ✓ */
+
+/* ACTIVE node glow — indigo proxy → amber in light */
+.light [class*="border-accent-indigo"][class*="bg-accent-indigo/10"],
+.light [class*="shadow-\[0_0_30px_rgba\(99,102,241"] {
+  background: rgba(194, 97, 10, 0.07) !important;
+  border-color: rgba(194, 97, 10, 0.35) !important;
+  box-shadow: 0 0 0 3px rgba(194, 97, 10, 0.12), 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* SUCCESS node glow — cyan → green */
+.light [class*="border-accent-cyan"][class*="bg-accent-cyan/10"],
+.light [class*="shadow-\[0_0_30px_rgba\(6,182,212"] {
+  background: rgba(29, 122, 74, 0.07) !important;
+  border-color: rgba(29, 122, 74, 0.30) !important;
+  box-shadow: 0 0 0 3px rgba(29, 122, 74, 0.12), 0 2px 10px rgba(0, 0, 0, 0.07) !important;
+}
+
+/* ERROR node glow */
+.light [class*="border-accent-rose"][class*="bg-accent-rose/10"],
+.light [class*="shadow-\[0_0_30px_rgba\(236,72,153"] {
+  background: rgba(194, 59, 34, 0.07) !important;
+  border-color: rgba(194, 59, 34, 0.30) !important;
+  box-shadow: 0 0 0 3px rgba(194, 59, 34, 0.12), 0 2px 10px rgba(0, 0, 0, 0.07) !important;
+}
+
+/* Selected node (accent-gold border) */
+.light [class*="border-accent-gold"][class*="bg-accent-gold/5"],
+.light [class*="shadow-\[0_0_30px_rgba\(212,175,55"] {
+  background: rgba(194, 97, 10, 0.06) !important;
+  border-color: rgba(194, 97, 10, 0.35) !important;
+  box-shadow: 0 0 0 3px rgba(194, 97, 10, 0.14), 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Node status text colours */
+/* PROCESSING (accent-indigo) → amber */
+/* SUCCESS (accent-cyan) → green — already handled by global accent remap ✓ */
+/* ERROR (accent-rose) → danger red — already handled ✓ */
+/* STANDBY (slate-500) → text-muted — already handled ✓ */
+
+/* ── Hover tooltip on nodes ─────────────────────────────────── */
+.light [class*="bg-dark-obsidian/95"][class*="text-slate-400"] {
+  background: #FDFCF9 !important;
+  border-color: rgba(0, 0, 0, 0.10) !important;
+  color: var(--text-secondary) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ── Floating packet label chip ─────────────────────────────── */
+.light [class*="bg-dark-obsidian/95"][class*="text-slate-300"] {
+  background: #FDFCF9 !important;
+  border-color: rgba(0, 0, 0, 0.10) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10) !important;
+}
+
+/* ── Terminal log bar ───────────────────────────────────────── */
+.light [class*="bg-navy/20"][class*="border-white"] {
+  background: #ECEAE3 !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Terminal text inside the bar */
+.light [class*="bg-navy/20"] [class*="text-slate-300"] {
+  color: #3A342C !important;
+}
+
+/* ── Trace Stream audit log panel ───────────────────────────── */
+/* glass-panel for the log already covered — fine-tune internals */
+.light [class*="text-accent-indigo"][class*="border-b"] {
+  color: var(--amber) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+/* Event type in log rows (text-accent-indigo) → amber ✓ via global */
+/* Source node colour (text-purple-400) */
+.light [class*="text-purple-400"] {
+  color: #6B3FA0 !important;
+}
+
+/* Target node colour (text-blue-400) → info blue ✓ via global */
+
+/* Pending status pill in logs */
+.light [class*="bg-white/\[0.02\]"][class*="text-slate-500"] {
+  background: rgba(0, 0, 0, 0.05) !important;
+  border-color: rgba(0, 0, 0, 0.10) !important;
+  color: var(--text-muted) !important;
+}
+
+/* ── Health sidebar ─────────────────────────────────────────── */
+/* Sidebar shell: bg-navy/40 */
+.light aside[class*="bg-navy/40"],
+.light [class*="bg-navy\/40"] {
+  background: var(--base) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Stat boxes: bg-black/30 */
+.light [class*="bg-black/30"] {
+  background: #FDFCF9 !important;
+  border-color: rgba(0, 0, 0, 0.09) !important;
+}
+
+/* Number values inside stat boxes */
+.light [class*="bg-black/30"] [class*="text-white"],
+.light [class*="bg-black/30"] .text-white {
+  color: var(--text-primary) !important;
+}
+
+/* ── Node Inspector panel ───────────────────────────────────── */
+.light [class*="bg-accent-indigo/\[0.03\]"] {
+  background: rgba(194, 97, 10, 0.05) !important;
+  border-color: rgba(194, 97, 10, 0.20) !important;
+}
+
+/* Inspector "Selected Node" header colour */
+.light [class*="bg-accent-indigo/\[0.03\]"] [class*="text-accent-gold"] {
+  color: var(--amber) !important;
+}
+
+/* Inspector last-event status colours */
+.light [class*="bg-black/45"] {
+  background: rgba(0, 0, 0, 0.04) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Tool calls / RAG queries counter boxes inside AI Provider inspector */
+.light [class*="bg-black/45"] [class*="text-accent-indigo"] {
+  color: var(--amber) !important;
+}
+
+.light [class*="bg-black/45"] [class*="text-accent-cyan"] {
+  color: var(--success) !important;
+}
+
+/* ── Empty state prompt box ─────────────────────────────────── */
+.light [class*="bg-white/\[0.01\]"][class*="border-white/\[0.04\]"][class*="text-slate-400"] {
+  background: rgba(0, 0, 0, 0.03) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* ── Socket status indicator dot (animate-pulse cyan) ──────── */
+/* The span with animate-ping class beside the header */
+.light [class*="bg-accent-cyan"][class*="animate-ping"],
+.light [class*="bg-accent-cyan"][class*="animate-pulse"] {
+  background: var(--success) !important;
+}
+
+/* ── Footer note ─────────────────────────────────────────────── */
+.light [class*="border-white/\[0.04\]"] [class*="text-slate-600"] {
+  color: var(--text-muted) !important;
+  border-top-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+/* ── Pulse animation overrides for light mode ───────────────── */
+/* pulse-active: was indigo glow → amber glow in light */
+.light .pulse-active {
+  animation: pulse-node-active-light 1.8s infinite ease-in-out !important;
+}
+
+@keyframes pulse-node-active-light {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(194, 97, 10, 0.10), 0 2px 8px rgba(0, 0, 0, 0.07);
+    border-color: rgba(194, 97, 10, 0.28);
+  }
+
+  50% {
+    box-shadow: 0 0 0 5px rgba(194, 97, 10, 0.18), 0 2px 12px rgba(0, 0, 0, 0.10);
+    border-color: rgba(194, 97, 10, 0.55);
+  }
+}
+
+/* pulse-success: cyan → green */
+.light .pulse-success {
+  animation: pulse-node-success-light 1.8s infinite ease-in-out !important;
+}
+
+@keyframes pulse-node-success-light {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(29, 122, 74, 0.10), 0 2px 8px rgba(0, 0, 0, 0.06);
+    border-color: rgba(29, 122, 74, 0.25);
+  }
+
+  50% {
+    box-shadow: 0 0 0 5px rgba(29, 122, 74, 0.18), 0 2px 12px rgba(0, 0, 0, 0.08);
+    border-color: rgba(29, 122, 74, 0.50);
+  }
+}
+
+/* pulse-error: stays red, just softer */
+.light .pulse-error {
+  animation: pulse-node-error-light 1.8s infinite ease-in-out !important;
+}
+
+@keyframes pulse-node-error-light {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(194, 59, 34, 0.10), 0 2px 8px rgba(0, 0, 0, 0.06);
+    border-color: rgba(194, 59, 34, 0.25);
+  }
+
+  50% {
+    box-shadow: 0 0 0 5px rgba(194, 59, 34, 0.18), 0 2px 12px rgba(0, 0, 0, 0.08);
+    border-color: rgba(194, 59, 34, 0.50);
+  }
+}
+
+/* ── Packet glider dots ─────────────────────────────────────── */
+/* The glow box-shadow on the dot uses colour inline-style, so we
+   only need to ensure the dot itself is visible without neon bleed */
+.light [class*="rounded-full"][class*="z-30"] {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
 }
